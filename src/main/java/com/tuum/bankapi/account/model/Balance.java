@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Data
@@ -17,4 +18,6 @@ public class Balance {
     private UUID accountId;
     private Currency currency;
     private BigDecimal available;
+    private OffsetDateTime createdAt;
+    private OffsetDateTime updatedAt;
 }

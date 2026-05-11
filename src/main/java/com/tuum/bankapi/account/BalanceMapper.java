@@ -25,7 +25,7 @@ public interface BalanceMapper {
     void insert(Balance balance);
 
     @Select("""
-            SELECT id, account_id, currency, available
+            SELECT id, account_id, currency, available, created_at, updated_at
             FROM balance
             WHERE account_id = #{accountId}
             ORDER BY currency
@@ -33,7 +33,7 @@ public interface BalanceMapper {
     List<Balance> findByAccountId(@Param("accountId") UUID accountId);
 
     @Select("""
-            SELECT id, account_id, currency, available
+            SELECT id, account_id, currency, available, created_at, updated_at
             FROM balance
             WHERE account_id = #{accountId} AND currency = #{currency}
             FOR UPDATE
@@ -43,7 +43,7 @@ public interface BalanceMapper {
 
     @Update("""
             UPDATE balance
-            SET available = #{available}
+            SET available = #{available}, updated_at = now()
             WHERE id = #{id}
             """)
     int updateAvailable(@Param("id") UUID id, @Param("available") BigDecimal available);
