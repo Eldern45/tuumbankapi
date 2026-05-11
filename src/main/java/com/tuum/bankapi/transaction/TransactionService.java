@@ -3,17 +3,18 @@ package com.tuum.bankapi.transaction;
 import com.tuum.bankapi.account.AccountMapper;
 import com.tuum.bankapi.account.BalanceMapper;
 import com.tuum.bankapi.account.model.Balance;
+import com.tuum.bankapi.config.RabbitConfig;
 import com.tuum.bankapi.error.exceptions.AccountNotFoundException;
 import com.tuum.bankapi.error.exceptions.InsufficientFundsException;
 import com.tuum.bankapi.error.exceptions.InvalidCurrencyException;
 import com.tuum.bankapi.messaging.events.BalanceUpdatedEvent;
 import com.tuum.bankapi.messaging.events.TransactionCreatedEvent;
+import com.tuum.bankapi.messaging.outbox.OutboxRecorder;
 import com.tuum.bankapi.transaction.dto.CreateTransactionRequest;
 import com.tuum.bankapi.transaction.dto.TransactionResponse;
 import com.tuum.bankapi.transaction.model.Direction;
 import com.tuum.bankapi.transaction.model.Transaction;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,7 +30,7 @@ public class TransactionService {
     private final AccountMapper accountMapper;
     private final BalanceMapper balanceMapper;
     private final TransactionMapper transactionMapper;
-    private final ApplicationEventPublisher events;
+    private final OutboxRecorder outbox;
 
     @Transactional
     public TransactionResponse create(UUID accountId, CreateTransactionRequest req) {
@@ -63,10 +64,10 @@ public class TransactionService {
                 .build();
         transactionMapper.insert(tx);
 
-        events.publishEvent(TransactionCreatedEvent.of(
+        outbox.record(RabbitConfig.TRANSACTION_CREATED_RK, TransactionCreatedEvent.of(
                 accountId, tx.getId(), amount, req.currency(), req.direction(),
                 req.description(), newAvailable));
-        events.publishEvent(BalanceUpdatedEvent.of(
+        outbox.record(RabbitConfig.BALANCE_UPDATED_RK, BalanceUpdatedEvent.of(
                 accountId, balance.getId(), balance.getCurrency(), newAvailable));
 
         return TransactionResponse.from(tx);

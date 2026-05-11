@@ -29,6 +29,6 @@ public abstract class IntegrationTestBase {
 
     @BeforeEach
     void cleanDb() {
-        jdbcTemplate.execute("TRUNCATE TABLE tuum.transaction, tuum.balance, tuum.account CASCADE");
+        jdbcTemplate.execute("TRUNCATE TABLE tuum.transaction, tuum.balance, tuum.account, tuum.outbox CASCADE");
     }
 }

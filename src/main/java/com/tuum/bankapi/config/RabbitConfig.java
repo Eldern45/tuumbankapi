@@ -1,5 +1,7 @@
 package com.tuum.bankapi.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.Queue;
@@ -37,6 +39,11 @@ public class RabbitConfig {
     @Bean
     public Binding accountEventsBinding(Queue accountEventsQueue, TopicExchange accountEventsExchange) {
         return BindingBuilder.bind(accountEventsQueue).to(accountEventsExchange).with("account.#");
+    }
+
+    @Bean
+    public ObjectMapper objectMapper() {
+        return new ObjectMapper().registerModule(new JavaTimeModule());
     }
 
     @Bean

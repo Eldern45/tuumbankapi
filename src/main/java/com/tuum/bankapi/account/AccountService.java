@@ -6,10 +6,11 @@ import com.tuum.bankapi.account.dto.CreateAccountRequest;
 import com.tuum.bankapi.account.model.Account;
 import com.tuum.bankapi.account.model.Balance;
 import com.tuum.bankapi.account.model.Currency;
+import com.tuum.bankapi.config.RabbitConfig;
 import com.tuum.bankapi.error.exceptions.AccountNotFoundException;
 import com.tuum.bankapi.messaging.events.AccountCreatedEvent;
+import com.tuum.bankapi.messaging.outbox.OutboxRecorder;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +26,7 @@ public class AccountService {
 
     private final AccountMapper accountMapper;
     private final BalanceMapper balanceMapper;
-    private final ApplicationEventPublisher events;
+    private final OutboxRecorder outbox;
 
     @Transactional
     public AccountResponse create(CreateAccountRequest req) {
@@ -47,7 +48,7 @@ public class AccountService {
             return BalanceDto.from(b);
         }).toList();
 
-        events.publishEvent(AccountCreatedEvent.of(
+        outbox.record(RabbitConfig.ACCOUNT_CREATED_RK, AccountCreatedEvent.of(
                 account.getId(), account.getCustomerId(), account.getCountry(), balances));
 
         return new AccountResponse(account.getId(), account.getCustomerId(), balances);

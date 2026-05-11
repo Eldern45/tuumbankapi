@@ -35,3 +35,13 @@ CREATE TABLE IF NOT EXISTS tuum.transaction (
 
 CREATE INDEX IF NOT EXISTS idx_tx_account ON tuum.transaction(account_id);
 CREATE INDEX IF NOT EXISTS idx_tx_created ON tuum.transaction(created_at);
+
+CREATE TABLE IF NOT EXISTS tuum.outbox (
+    id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    routing_key  VARCHAR(255) NOT NULL,
+    payload      JSONB NOT NULL,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    sent_at      TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS idx_outbox_unsent ON tuum.outbox(created_at) WHERE sent_at IS NULL;
