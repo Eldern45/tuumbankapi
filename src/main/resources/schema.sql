@@ -1,25 +1,28 @@
-CREATE TABLE IF NOT EXISTS account (
+CREATE SCHEMA IF NOT EXISTS tuum;
+SET search_path TO tuum;
+
+CREATE TABLE IF NOT EXISTS tuum.account (
     id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     customer_id  UUID NOT NULL,
     country      VARCHAR(64) NOT NULL,
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_account_customer ON account(customer_id);
+CREATE INDEX IF NOT EXISTS idx_account_customer ON tuum.account(customer_id);
 
-CREATE TABLE IF NOT EXISTS balance (
+CREATE TABLE IF NOT EXISTS tuum.balance (
     id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    account_id   UUID NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+    account_id   UUID NOT NULL REFERENCES tuum.account(id) ON DELETE CASCADE,
     currency     VARCHAR(3) NOT NULL,
     available    NUMERIC(19,2) NOT NULL DEFAULT 0,
     UNIQUE (account_id, currency)
 );
 
-CREATE INDEX IF NOT EXISTS idx_balance_account ON balance(account_id);
+CREATE INDEX IF NOT EXISTS idx_balance_account ON tuum.balance(account_id);
 
-CREATE TABLE IF NOT EXISTS transaction (
+CREATE TABLE IF NOT EXISTS tuum.transaction (
     id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    account_id    UUID NOT NULL REFERENCES account(id),
+    account_id    UUID NOT NULL REFERENCES tuum.account(id),
     currency      VARCHAR(3) NOT NULL,
     amount        NUMERIC(19,2) NOT NULL CHECK (amount > 0),
     direction     VARCHAR(3) NOT NULL CHECK (direction IN ('IN','OUT')),
@@ -28,5 +31,5 @@ CREATE TABLE IF NOT EXISTS transaction (
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_tx_account ON transaction(account_id);
-CREATE INDEX IF NOT EXISTS idx_tx_created ON transaction(created_at);
+CREATE INDEX IF NOT EXISTS idx_tx_account ON tuum.transaction(account_id);
+CREATE INDEX IF NOT EXISTS idx_tx_created ON tuum.transaction(created_at);
