@@ -15,6 +15,7 @@ import com.tuum.bankapi.transaction.dto.TransactionResponse;
 import com.tuum.bankapi.transaction.model.Direction;
 import com.tuum.bankapi.transaction.model.Transaction;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +24,7 @@ import java.math.RoundingMode;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TransactionService {
@@ -34,6 +36,8 @@ public class TransactionService {
 
     @Transactional
     public TransactionResponse create(UUID accountId, CreateTransactionRequest req) {
+        log.info("Creating transaction accountId={} direction={} amount={} {}",
+                accountId, req.direction(), req.amount(), req.currency());
         accountMapper.findById(accountId)
                 .orElseThrow(() -> new AccountNotFoundException(accountId));
 
@@ -70,11 +74,14 @@ public class TransactionService {
         outbox.record(RabbitConfig.BALANCE_UPDATED_RK, BalanceUpdatedEvent.of(
                 accountId, balance.getId(), balance.getCurrency(), newAvailable));
 
+        log.info("Transaction created id={} accountId={} newBalance={} {}",
+                tx.getId(), accountId, newAvailable, balance.getCurrency());
         return TransactionResponse.from(tx);
     }
 
     @Transactional(readOnly = true)
     public List<TransactionResponse> list(UUID accountId) {
+        log.debug("Listing transactions accountId={}", accountId);
         accountMapper.findById(accountId)
                 .orElseThrow(() -> new AccountNotFoundException(accountId));
         return transactionMapper.findByAccountId(accountId).stream()
